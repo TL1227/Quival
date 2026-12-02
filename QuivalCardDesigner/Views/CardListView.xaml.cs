@@ -27,7 +27,7 @@ public partial class CardListView : UserControl
         List<CardGrid> cardz = new List<CardGrid>();
         foreach (var dir in Config.CardDirectory.GetDirectories())
         {
-            var orderedFiles = dir.GetFiles().OrderBy(f => f.LastWriteTimeUtc).ToList();
+            var orderedFiles = dir.GetFiles().OrderByDescending(f => f.LastWriteTimeUtc).ToList();
 
             var cardDef = GetCardFromFile(orderedFiles[0].FullName);
 
