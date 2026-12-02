@@ -7,6 +7,7 @@ namespace QuivalCardDesigner.Controls;
 
 public partial class AbilityControl : UserControl
 {
+    public static EventHandler ChangesMade { get; set; }
     Ability CurrentAbility { get; set; } = new();
     bool BonusEffectVisible { get; set; }
 
@@ -17,15 +18,29 @@ public partial class AbilityControl : UserControl
         CurrentAbility = ability;
         EffectLabel.Content = CurrentAbility.Effect.GetType().Name.Replace("Effect", "");
 
+        //TODO: get rid of the bindings and just have the values update on the changes made events
+        ConditionalControl.Load(CurrentAbility.Conditionals, CurrentAbility.ConditionalType);
+        ConditionalControl.ChangesMade += ConditionalsChanged;
+
+        BonusConditionalControl.Load(CurrentAbility.BonusConditionals, CurrentAbility.BonusConditionalType);
+        BonusConditionalControl.ChangesMade += ConditionalsChanged;
+
         TargetControl.Bind(CurrentAbility);
-        TargetControl.ChangeToTarget += TargetControlHasChanged;
+        TargetControl.ChangesMade += TargetControlHasChanged;
 
         ValueControl.Bind(CurrentAbility);
 
-        ConditionalControl.Bind(CurrentAbility.Conditionals);
-        BonusConditionalControl.Bind(CurrentAbility.BonusConditionals);
-
         BonusEffectButton.Click += BonusEffectButton_Click;
+    }
+
+    private void ConditionalsChanged(object? sender, EventArgs e)
+    {
+        CurrentAbility.Conditionals = ConditionalControl.Conditionals;
+        CurrentAbility.ConditionalType = ConditionalControl.ConditionalType;
+        CurrentAbility.BonusConditionals = BonusConditionalControl.Conditionals;
+        CurrentAbility.BonusConditionalType = BonusConditionalControl.ConditionalType;
+
+        ChangesMade.Invoke(sender, EventArgs.Empty);
     }
 
     private void TargetControlHasChanged(object? sender, EventArgs e)
@@ -61,6 +76,8 @@ public partial class AbilityControl : UserControl
             CurrentAbility.BonusEffect = null;
             CurrentAbility.BonusConditionals.Clear();
             CurrentAbility.BonusConditionalType = ConditionalType.And;
+
+            ChangesMade.Invoke(this, EventArgs.Empty);
         }
     }
 

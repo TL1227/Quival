@@ -9,6 +9,8 @@ namespace QuivalCardDesigner.Controls
 {
     public partial class TriggerControl : UserControl
     {
+        public static EventHandler ChangesMade { get; set; }
+
         public Trigger CurrentTrigger { get; set; }
 
         public TriggerControl(Trigger trigger)
@@ -114,6 +116,8 @@ namespace QuivalCardDesigner.Controls
                     default:
                         break;
                 }
+
+                ChangesMade.Invoke(this, new EventArgs());
             }
         }
 
@@ -140,10 +144,13 @@ namespace QuivalCardDesigner.Controls
 
         private void Delete_Click(object sender, RoutedEventArgs e)
         {
+            //TODO: maybe this should create some kind of DeleteMe event the DesignView should handle
+            //      raising it's own changeEvent before removing itself seems kind of odd?
             string thign = Parent.GetType().ToString();
             if (Parent is ItemsControl control)
             {
                 control.Items.Remove(this);
+                ChangesMade.Invoke(this, new EventArgs());
             }
         }
 
@@ -156,6 +163,7 @@ namespace QuivalCardDesigner.Controls
 
             AbilitiesListBox.Items.Add(new AbilityControl(newAbility));
             CurrentTrigger.Abilities.Add(newAbility);
+            ChangesMade.Invoke(this, new EventArgs());
 
             if (AbilitiesListBox.Items.Count > 1)
             {

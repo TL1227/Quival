@@ -7,7 +7,7 @@ namespace QuivalCardDesigner.Controls;
 
 public partial class TargetControl : UserControl
 {
-    public EventHandler ChangeToTarget;
+    public static EventHandler ChangesMade { get; set; }
 
     private Ability CurrentAbility;
 
@@ -127,20 +127,20 @@ public partial class TargetControl : UserControl
     {
         ApplyTargetPoolSelection();
         PopulateTarget();
-        ChangeToTarget.Invoke(sender, e);
+        ChangesMade.Invoke(sender, e);
     }
 
     private void TargetTypeComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         SetSelectionTargetOptionsVisibility();
         PopulateTarget();
-        ChangeToTarget.Invoke(sender, e);
+        ChangesMade.Invoke(sender, e);
     }
 
     private void SideComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         ApplyTargetPoolSelection();
         PopulateTarget();
-        ChangeToTarget.Invoke(sender, e);
+        ChangesMade.Invoke(sender, e);
     }
 }

@@ -5,7 +5,6 @@ using System.Text;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 
 using Trigger = QuivalLogicEngine.Cards.Trigger;
@@ -16,6 +15,8 @@ namespace QuivalCardDesigner.Views;
 public partial class CardDesignView : UserControl
 {
     private CardDefinitionViewModel CurrentCardDefinitionViewModel { get; set; }
+
+    private bool DirtyCard {  get; set; }
 
     private bool LoadingCard { get; set; }
 
@@ -31,8 +32,6 @@ public partial class CardDesignView : UserControl
         TriggerTypeComboBox.DisplayMemberPath = "Name";
         PopulateTriggerTypeComboBox();
 
-        //SaveCardButton.Click += SaveCardButton_Click;
-
         HealthComboBox.ItemsSource = new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 };
 
         AttackComboBox.ItemsSource = new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 };
@@ -41,11 +40,19 @@ public partial class CardDesignView : UserControl
 
         GenerateDescriptionButton.Click += GenerateDescriptionButton_Click;
 
-        AddHandler(Selector.SelectionChangedEvent, new RoutedEventHandler(OnAnySelectionChanged));
-        //AddHandler(ToggleButton.CheckedEvent, new RoutedEventHandler(OnAnySelectionChanged));
-        //AddHandler(ToggleButton.UncheckedEvent, new RoutedEventHandler(OnAnySelectionChanged));
+        //Events
+        TriggerControl.ChangesMade += ChangesMade;
+        AbilityControl.ChangesMade += ChangesMade;
+        TargetControl.ChangesMade += ChangesMade;
+        ValueControl.ChangesMade += ChangesMade;
 
         LoadBlankCard();
+    }
+
+    private void ChangesMade(object? sender, EventArgs e)
+    {
+        DirtyCard = true;
+        GenerateCardDescription();
     }
 
     public CardDesignView(string json) : this()
@@ -89,11 +96,6 @@ public partial class CardDesignView : UserControl
         }
 
         TriggerTypeComboBox.ItemsSource = triggerTypes;
-    }
-
-    private void OnAnySelectionChanged(object sender, RoutedEventArgs e)
-    {
-        GenerateCardDescription();
     }
 
     private void GenerateDescriptionButton_Click(object sender, RoutedEventArgs e)

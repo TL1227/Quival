@@ -1,12 +1,14 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
-
+using QuivalCardDesigner.Views;
 using QuivalLogicEngine.Cards;
 
 namespace QuivalCardDesigner.Controls;
 
 public partial class ValueControl : UserControl
 {
+    public static EventHandler ChangesMade { get; set; }
+
     private Ability CurrentAbility;
 
     public ValueControl()
@@ -58,6 +60,7 @@ public partial class ValueControl : UserControl
     {
         UpdateValue();
     }
+
     private void FixedValueComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         UpdateValue();
@@ -78,6 +81,8 @@ public partial class ValueControl : UserControl
                 fix.Amount = (int)FixedValueComboBox.SelectedItem;
                 CurrentAbility.Value = fix;
             }
+
+            ChangesMade.Invoke(this, new EventArgs());
         }
     }
 
