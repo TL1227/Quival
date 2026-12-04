@@ -1,28 +1,33 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
-
 using QuivalLogicEngine.Cards;
 
 namespace QuivalCardDesigner.Controls;
+
+using Effect =  QuivalLogicEngine.Cards.Effects.Effect;
 
 public partial class TargetControl : UserControl
 {
     public static EventHandler ChangesMade { get; set; }
 
-    private Ability CurrentAbility;
+    public Target CurrentTarget { get; set; }
+
+    private bool IsLoading { get; set; }
 
     public TargetControl()
     {
         InitializeComponent();
     }
 
-    public void Bind(Ability ability)
+    public void Load(Target target, Effect effect)
     {
-        CurrentAbility = ability;
+        IsLoading = true;
+
+        CurrentTarget = target;
 
         List<Target> targets = new();
         List<TargetPool> targetPools = new();
-        switch (ability.Effect.ValidTargetPool)
+        switch (effect.ValidTargetPool)
         {
             case TargetPool.Creatures:
                 targets.AddRange([new SelfTarget(), new SelectionTarget()]);
@@ -42,23 +47,47 @@ public partial class TargetControl : UserControl
 
         TargetTypeComboBox.ItemsSource = targets;
         TargetTypeComboBox.DisplayMemberPath = "DisplayName";
-        TargetTypeComboBox.SelectionChanged += TargetTypeComboBox_SelectionChanged;
+        TargetTypeComboBox.SelectionChanged += TargetChangesMade;
 
-        CurrentAbility.Target = (Target)TargetTypeComboBox.SelectedItem;
+        for (int i = 0; i < targets.Count; i++)
+            if (targets[i].GetType() == CurrentTarget.GetType())
+                TargetTypeComboBox.SelectedIndex = i;
 
         TargetPoolComboBox.ItemsSource = targetPools;
-        TargetPoolComboBox.SelectionChanged += TargetPoolComboBox_SelectionChanged;
+        TargetPoolComboBox.SelectionChanged += TargetChangesMade;
+
+        for (int i = 0; i < targetPools.Count; i++)
+            if (targetPools[i] == CurrentTarget.GetTargetPool())
+                TargetPoolComboBox.SelectedIndex = i;
 
         TargetNumberCombobox.ItemsSource = new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 };
+        TargetNumberCombobox.SelectionChanged += TargetChangesMade;
 
         SideComboBox.ItemsSource = Enum.GetValues<Side>();
-        SideComboBox.SelectionChanged += SideComboBox_SelectionChanged;
+        SideComboBox.SelectionChanged += TargetChangesMade;
+
+        SelfTargetCheckbox.Checked += SelfTargetCheckbox_Checked;
+        SelfTargetCheckbox.Unchecked += SelfTargetCheckbox_Checked;
+
+        if (CurrentTarget is SelectionTarget st)
+        {
+            //TargetPoolComboBox.SelectedIndex = (int)st.TargetPool;
+            SideComboBox.SelectedIndex = (int)st.Side;
+            SelfTargetCheckbox.IsChecked = st.CanTargetSelf;
+            TargetNumberCombobox.SelectedIndex = st.NumberToPick - 1;
+        }
 
         SetSelectionTargetOptionsVisibility();
+
+        IsLoading = false;
     }
 
-    public void PopulateTarget()
+    
+
+    private void PopulateTarget()
     {
+        if (IsLoading) return;
+
         if (TargetTypeComboBox.SelectedItem is Target target)
         {
             if (target is SelectionTarget st)
@@ -69,7 +98,7 @@ public partial class TargetControl : UserControl
                 st.NumberToPick = (int)TargetNumberCombobox.SelectedItem;
             }
 
-            CurrentAbility.Target = target;
+            CurrentTarget = target;
         }
     }
 
@@ -123,24 +152,20 @@ public partial class TargetControl : UserControl
         }
     }
 
-    private void TargetPoolComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    private void TargetChangesMade(object sender, SelectionChangedEventArgs e)
+    {
+        Changes(sender);
+    }
+
+    private void SelfTargetCheckbox_Checked(object sender, RoutedEventArgs e)
+    {
+        Changes(sender);
+    }
+
+    private void Changes(object sender)
     {
         ApplyTargetPoolSelection();
         PopulateTarget();
-        ChangesMade.Invoke(sender, e);
-    }
-
-    private void TargetTypeComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        SetSelectionTargetOptionsVisibility();
-        PopulateTarget();
-        ChangesMade.Invoke(sender, e);
-    }
-
-    private void SideComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        ApplyTargetPoolSelection();
-        PopulateTarget();
-        ChangesMade.Invoke(sender, e);
+        ChangesMade.Invoke(sender, EventArgs.Empty);
     }
 }

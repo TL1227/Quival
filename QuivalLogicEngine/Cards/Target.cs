@@ -137,7 +137,7 @@ public class SelectionTarget : Target
         else
             text = $"any {NumberToPick.ToString()} {targetPool} {sideText}";
 
-        if (CanTargetSelf == true)
+        if (CanTargetSelf == false)
             text = text.Replace("any", "any other");
 
         return text;

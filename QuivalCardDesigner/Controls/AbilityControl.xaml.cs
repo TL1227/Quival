@@ -25,7 +25,7 @@ public partial class AbilityControl : UserControl
         BonusConditionalControl.Load(CurrentAbility.BonusConditionals, CurrentAbility.BonusConditionalType);
         BonusConditionalControl.ChangesMade += ConditionalsChanged;
 
-        TargetControl.Bind(CurrentAbility);
+        TargetControl.Load(CurrentAbility.Target, CurrentAbility.Effect);
         TargetControl.ChangesMade += TargetControlHasChanged;
 
         ValueControl.Bind(CurrentAbility);
@@ -45,10 +45,10 @@ public partial class AbilityControl : UserControl
 
     private void TargetControlHasChanged(object? sender, EventArgs e)
     {
-        if (TargetControl.TargetTypeComboBox.SelectedItem is Target target)
-        {
-            PopulateBonusEffectComboBox(target);
-        }
+        PopulateBonusEffectComboBox(TargetControl.CurrentTarget);
+        CurrentAbility.Target = TargetControl.CurrentTarget;
+
+        ChangesMade.Invoke(sender, EventArgs.Empty);
     }
 
     private void BonusEffectButton_Click(object sender, RoutedEventArgs e)
