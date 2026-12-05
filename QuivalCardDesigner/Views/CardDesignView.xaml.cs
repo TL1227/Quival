@@ -43,8 +43,6 @@ public partial class CardDesignView : UserControl
         //Events
         TriggerControl.ChangesMade += ChangesMade;
         AbilityControl.ChangesMade += ChangesMade;
-        TargetControl.ChangesMade += ChangesMade;
-        ValueControl.ChangesMade += ChangesMade;
 
         LoadBlankCard();
     }

@@ -28,7 +28,11 @@ public partial class AbilityControl : UserControl
         TargetControl.Load(CurrentAbility.Target, CurrentAbility.Effect);
         TargetControl.ChangesMade += TargetControlHasChanged;
 
-        ValueControl.Bind(CurrentAbility);
+        ValueControl.Load(CurrentAbility.Value);
+        ValueControl.ChangesMade += ValueControlHasChanged;
+
+        BonusValueControl.Load(CurrentAbility.BonusValue);
+        BonusValueControl.ChangesMade += ValueControlHasChanged;
 
         BonusEffectButton.Click += BonusEffectButton_Click;
     }
@@ -48,6 +52,12 @@ public partial class AbilityControl : UserControl
         PopulateBonusEffectComboBox(TargetControl.CurrentTarget);
         CurrentAbility.Target = TargetControl.CurrentTarget;
 
+        ChangesMade.Invoke(sender, EventArgs.Empty);
+    }
+
+    private void ValueControlHasChanged(object? sender, EventArgs e)
+    {
+        CurrentAbility.Value = ValueControl.CurrentValue;
         ChangesMade.Invoke(sender, EventArgs.Empty);
     }
 

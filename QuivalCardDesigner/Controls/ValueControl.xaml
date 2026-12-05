@@ -10,8 +10,8 @@
         <Label x:Name="ValueTypeLabel">Value</Label>
         <ComboBox x:Name="ValueTypeComboBox" SelectedIndex="0" Width="80"/>
 
-        <Label x:Name="FixedValueLabel">Amount</Label>
-        <ComboBox x:Name="FixedValueComboBox" SelectedIndex="0"/>
+        <Label x:Name="AmountLabel">Amount</Label>
+        <ComboBox x:Name="AmountComboBox" SelectedIndex="0"/>
 
         <Label x:Name="CountValueSourceLabel">For Each</Label>
         <ComboBox x:Name="CountValueSourceComboBox" SelectedIndex="0"/>

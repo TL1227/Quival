@@ -8,7 +8,7 @@ using Effect =  QuivalLogicEngine.Cards.Effects.Effect;
 
 public partial class TargetControl : UserControl
 {
-    public static EventHandler ChangesMade { get; set; }
+    public EventHandler ChangesMade { get; set; }
 
     public Target CurrentTarget { get; set; }
 
@@ -86,7 +86,6 @@ public partial class TargetControl : UserControl
 
     private void PopulateTarget()
     {
-        if (IsLoading) return;
 
         if (TargetTypeComboBox.SelectedItem is Target target)
         {
@@ -164,6 +163,8 @@ public partial class TargetControl : UserControl
 
     private void Changes(object sender)
     {
+        if (IsLoading) return;
+
         ApplyTargetPoolSelection();
         PopulateTarget();
         ChangesMade.Invoke(sender, EventArgs.Empty);
