@@ -7,7 +7,7 @@ namespace QuivalCardDesigner.Controls;
 
 public partial class AbilityControl : UserControl
 {
-    public static EventHandler ChangesMade { get; set; }
+    public EventHandler ChangesMade { get; set; }
     Ability CurrentAbility { get; set; } = new();
     bool BonusEffectVisible { get; set; }
 
@@ -35,6 +35,13 @@ public partial class AbilityControl : UserControl
         BonusValueControl.ChangesMade += ValueControlHasChanged;
 
         BonusEffectButton.Click += BonusEffectButton_Click;
+
+        AddHandler(ComboBox.SelectionChangedEvent, new RoutedEventHandler(SelectionChanged));
+    }
+
+    private void SelectionChanged(object obj, RoutedEventArgs e)
+    {
+        Console.WriteLine("TEST");
     }
 
     private void ConditionalsChanged(object? sender, EventArgs e)

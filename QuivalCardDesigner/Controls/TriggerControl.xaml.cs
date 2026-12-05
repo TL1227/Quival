@@ -9,7 +9,7 @@ namespace QuivalCardDesigner.Controls
 {
     public partial class TriggerControl : UserControl
     {
-        public static EventHandler ChangesMade { get; set; }
+        public EventHandler ChangesMade { get; set; }
 
         public Trigger CurrentTrigger { get; set; }
 
@@ -70,8 +70,15 @@ namespace QuivalCardDesigner.Controls
             
             foreach (var ability in CurrentTrigger.Abilities)
             {
-                AbilitiesListBox.Items.Add(new AbilityControl(ability));
+                AbilityControl ac = new(ability);
+                ac.ChangesMade += AbilityChanged;
+                AbilitiesListBox.Items.Add(ac);
             }
+        }
+
+        private void AbilityChanged(object sender, EventArgs e)
+        {
+            ChangesMade.Invoke(this, EventArgs.Empty);
         }
 
         private void TriggerSideComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -160,8 +167,9 @@ namespace QuivalCardDesigner.Controls
             var effect = (Effect)Activator.CreateInstance(selectedType)!;
             Ability newAbility = new();
             newAbility.Effect = effect;
-
-            AbilitiesListBox.Items.Add(new AbilityControl(newAbility));
+            AbilityControl ac = new(newAbility);
+            ac.ChangesMade += AbilityChanged;
+            AbilitiesListBox.Items.Add(ac);
             CurrentTrigger.Abilities.Add(newAbility);
             ChangesMade.Invoke(this, new EventArgs());
 

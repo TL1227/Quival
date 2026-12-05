@@ -40,10 +40,6 @@ public partial class CardDesignView : UserControl
 
         GenerateDescriptionButton.Click += GenerateDescriptionButton_Click;
 
-        //Events
-        TriggerControl.ChangesMade += ChangesMade;
-        AbilityControl.ChangesMade += ChangesMade;
-
         LoadBlankCard();
     }
 
@@ -175,12 +171,19 @@ public partial class CardDesignView : UserControl
 
         foreach (var trigger in CurrentCardDefinitionViewModel.Triggers)
         {
+            TriggerControl tc = new(trigger);
+            tc.ChangesMade += TriggerChange;
             TriggerListBox.Items.Add(new TriggerControl(trigger));
         }
 
         CurrentCardPreview.CardBackground.Background = Brushes.CornflowerBlue;
 
         LoadingCard = false;
+    }
+
+    private void TriggerChange(object sender, EventArgs e)
+    {
+        ChangesMade(sender, e);
     }
 
     private void ToggleAtkDef(Visibility visibility)
