@@ -16,7 +16,7 @@ public partial class CardDesignView : UserControl
 {
     private CardDefinitionViewModel CurrentCardDefinitionViewModel { get; set; }
 
-    private bool DirtyCard {  get; set; }
+    public static EventHandler CardChanged;
 
     private bool LoadingCard { get; set; }
 
@@ -38,15 +38,21 @@ public partial class CardDesignView : UserControl
 
         CostComboBox.ItemsSource = new[]   { 1, 2, 3, 4, 5, 6, 7, 8, 9 };
 
+        HealthComboBox.SelectionChanged += TriggerChangesMade;
+        AttackComboBox.SelectionChanged += TriggerChangesMade;
+        CostComboBox.SelectionChanged += TriggerChangesMade;
+        CardNameTextBox.TextChanged += TriggerChangesMade;
+        TriggerControl.ChangesMade += TriggerChangesMade;
+
         GenerateDescriptionButton.Click += GenerateDescriptionButton_Click;
 
         LoadBlankCard();
     }
 
-    private void ChangesMade(object? sender, EventArgs e)
+    private void TriggerChangesMade(object? sender, EventArgs e)
     {
-        DirtyCard = true;
         GenerateCardDescription();
+        CardChanged.Invoke(this, e);
     }
 
     public CardDesignView(string json) : this()
@@ -151,6 +157,9 @@ public partial class CardDesignView : UserControl
             TriggerListBox.Items.Clear();
 
             CurrentCardDefinitionViewModel.CardType = type;
+
+            GenerateCardDescription();
+            CardChanged.Invoke(this, new EventArgs());
         }
     }
 
@@ -171,8 +180,6 @@ public partial class CardDesignView : UserControl
 
         foreach (var trigger in CurrentCardDefinitionViewModel.Triggers)
         {
-            TriggerControl tc = new(trigger);
-            tc.ChangesMade += TriggerChange;
             TriggerListBox.Items.Add(new TriggerControl(trigger));
         }
 
@@ -183,7 +190,7 @@ public partial class CardDesignView : UserControl
 
     private void TriggerChange(object sender, EventArgs e)
     {
-        ChangesMade(sender, e);
+        TriggerChangesMade(sender, e);
     }
 
     private void ToggleAtkDef(Visibility visibility)

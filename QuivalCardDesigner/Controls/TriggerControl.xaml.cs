@@ -9,7 +9,7 @@ namespace QuivalCardDesigner.Controls
 {
     public partial class TriggerControl : UserControl
     {
-        public EventHandler ChangesMade { get; set; }
+        public static EventHandler ChangesMade { get; set; }
 
         public Trigger CurrentTrigger { get; set; }
 

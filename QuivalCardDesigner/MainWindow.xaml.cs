@@ -20,6 +20,13 @@ public partial class MainWindow : Window
         SaveCardButton.Click += SaveCardButton_Click;
         LoadCardButton.Click += LoadCardButton_Click;
         MenuButton.Click += MenuButton_Click;
+
+        CardDesignView.CardChanged += ActivateSaveButton;
+    }
+
+    private void ActivateSaveButton(object obj, EventArgs e)
+    {
+        SaveCardButton.IsEnabled = true;
     }
 
     private void ToggleMenuVisibility(Visibility visibility)
@@ -64,12 +71,14 @@ public partial class MainWindow : Window
     {
         ToggleMenuVisibility(Visibility.Visible);
         CurrentView.Content = new CardDesignView();
+        SaveCardButton.IsEnabled = false;
     }
 
     public void OpenExistingCardView(CardDefinition card)
     {
         ToggleMenuVisibility(Visibility.Visible);
         CurrentView.Content = new CardDesignView(card);
+        SaveCardButton.IsEnabled = false;
     }
 
     private void MainWindow_KeyDown(object sender, KeyEventArgs e)

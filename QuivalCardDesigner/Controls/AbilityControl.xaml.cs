@@ -36,13 +36,8 @@ public partial class AbilityControl : UserControl
 
         BonusEffectButton.Click += BonusEffectButton_Click;
 
-        AddHandler(ComboBox.SelectionChangedEvent, new RoutedEventHandler(SelectionChanged));
     }
 
-    private void SelectionChanged(object obj, RoutedEventArgs e)
-    {
-        Console.WriteLine("TEST");
-    }
 
     private void ConditionalsChanged(object? sender, EventArgs e)
     {
