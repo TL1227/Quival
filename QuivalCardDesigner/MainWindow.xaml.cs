@@ -71,6 +71,7 @@ public partial class MainWindow : Window
     {
         ToggleMenuVisibility(Visibility.Visible);
         CurrentView.Content = new CardDesignView();
+        ((CardDesignView)CurrentView.Content).LoadBlankCard();
         SaveCardButton.IsEnabled = false;
     }
 

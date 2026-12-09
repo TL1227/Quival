@@ -18,8 +18,6 @@ public partial class CardDesignView : UserControl
 
     public static EventHandler CardChanged;
 
-    private bool LoadingCard { get; set; }
-
     public CardDesignView()
     {
         InitializeComponent();
@@ -38,15 +36,9 @@ public partial class CardDesignView : UserControl
 
         CostComboBox.ItemsSource = new[]   { 1, 2, 3, 4, 5, 6, 7, 8, 9 };
 
-        HealthComboBox.SelectionChanged += TriggerChangesMade;
-        AttackComboBox.SelectionChanged += TriggerChangesMade;
-        CostComboBox.SelectionChanged += TriggerChangesMade;
-        CardNameTextBox.TextChanged += TriggerChangesMade;
         TriggerControl.ChangesMade += TriggerChangesMade;
 
         GenerateDescriptionButton.Click += GenerateDescriptionButton_Click;
-
-        LoadBlankCard();
     }
 
     private void TriggerChangesMade(object? sender, EventArgs e)
@@ -163,20 +155,28 @@ public partial class CardDesignView : UserControl
         }
     }
 
-    private void LoadBlankCard()
+    public void LoadBlankCard()
     {
         CurrentCardDefinitionViewModel = new CardDefinitionViewModel();
         DataContext = CurrentCardDefinitionViewModel;
 
+        CurrentCardDefinitionViewModel.PropertyChanged += CurrentCardDefinitionViewModel_PropertyChanged;
+
         CurrentCardPreview.CardBackground.Background = Brushes.CornflowerBlue;
     }
 
-    private void LoadCard(CardDefinition cardDefinition)
+    private void CurrentCardDefinitionViewModel_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        LoadingCard = true;
+        GenerateCardDescription();
+        CardChanged.Invoke(this, new EventArgs());
+    }
 
+    public void LoadCard(CardDefinition cardDefinition)
+    {
         CurrentCardDefinitionViewModel = new CardDefinitionViewModel(cardDefinition);
         DataContext = CurrentCardDefinitionViewModel;
+
+        CurrentCardDefinitionViewModel.PropertyChanged += CurrentCardDefinitionViewModel_PropertyChanged;
 
         foreach (var trigger in CurrentCardDefinitionViewModel.Triggers)
         {
@@ -184,13 +184,6 @@ public partial class CardDesignView : UserControl
         }
 
         CurrentCardPreview.CardBackground.Background = Brushes.CornflowerBlue;
-
-        LoadingCard = false;
-    }
-
-    private void TriggerChange(object sender, EventArgs e)
-    {
-        TriggerChangesMade(sender, e);
     }
 
     private void ToggleAtkDef(Visibility visibility)
