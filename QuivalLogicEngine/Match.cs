@@ -434,6 +434,11 @@ public class Match
 
     private void CheckPassiveAbilities()
     {
+        //TODO: we will probably rewrite the logic here
+        //      I'm thinking that when a card with a passive is summoned then the abilities go on to some
+        //      ability list. They get taken off the list when they die.
+
+        /*
         foreach (var creature in GetAllCreatures().Where(c => c.PassiveAbilities.Count > 0))
         {
             foreach (var ability in creature.PassiveAbilities)
@@ -441,6 +446,7 @@ public class Match
                 ProcessAbility(creature, ability);
             }
         }
+        */
     }
 
     private void ProcessAbility(Card card, Ability ability)

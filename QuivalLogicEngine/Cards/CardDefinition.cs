@@ -18,5 +18,5 @@ public class CardDefinition
     public int Attack { get; set; }
     public int Health { get; set; }
     public List<Trigger> Triggers { get; set; } = new();
-    public List<Ability> PassiveAbilities { get; set; } = new();
+    public List<PassiveAbility> PassiveAbilities { get; set; } = new();
 }

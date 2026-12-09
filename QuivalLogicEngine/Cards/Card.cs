@@ -23,7 +23,7 @@ public abstract class Card
     public string? Description { get; set; }
     public int Cost { get; set; }
     public List<Trigger> Triggers { get; set; } = new();
-    public List<Ability> PassiveAbilities { get; set; } = new();
+    public List<PassiveAbility> PassiveAbilities { get; set; } = new();
 }
 
 

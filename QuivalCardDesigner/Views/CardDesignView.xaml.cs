@@ -36,10 +36,15 @@ public partial class CardDesignView : UserControl
 
         CostComboBox.ItemsSource = new[]   { 1, 2, 3, 4, 5, 6, 7, 8, 9 };
 
+        PassiveAbilityTypeComboBox.ItemsSource = Enum.GetValues<PassiveAbilityType>();
+        AddPassiveAbilityButton.Click += AddPassiveAbilityButton_Click;
+
         TriggerControl.ChangesMade += TriggerChangesMade;
+        PassiveAbilityControl.ChangesMade += TriggerChangesMade;
 
         GenerateDescriptionButton.Click += GenerateDescriptionButton_Click;
     }
+
 
     private void TriggerChangesMade(object? sender, EventArgs e)
     {
@@ -248,6 +253,21 @@ public partial class CardDesignView : UserControl
                 default:
                     break;
             }
+        }
+    }
+
+    private void AddPassiveAbilityButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (PassiveAbilityTypeComboBox.SelectedItem is PassiveAbilityType passive)
+        {
+            PassiveAbility pa = new() 
+            { 
+                Type = (PassiveAbilityType)PassiveAbilityTypeComboBox.SelectedItem 
+            };
+
+            CurrentCardDefinitionViewModel.PassiveAbilities.Add(pa);
+
+            PassiveAbilityListBox.Items.Add(new PassiveAbilityControl(CurrentCardDefinitionViewModel.PassiveAbilities.Last()));
         }
     }
 }

@@ -68,7 +68,7 @@ public class CardDefinitionViewModel : INotifyPropertyChanged
 
     public ObservableCollection<Trigger> Triggers { get; } = new();
 
-    public ObservableCollection<Ability> PassiveAbilities { get; } = new();
+    public ObservableCollection<PassiveAbility> PassiveAbilities { get; } = new();
 
     public CardDefinitionViewModel()
     {
