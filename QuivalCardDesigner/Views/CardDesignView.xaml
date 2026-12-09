@@ -15,10 +15,9 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="auto"/>
             <RowDefinition Height="*"/>
-            <RowDefinition Height="auto"/>
         </Grid.RowDefinitions>
 
-        <local:FullCard Margin="15" x:Name="CurrentCardPreview" Grid.Column="1" Grid.RowSpan="2" ></local:FullCard>
+        <local:FullCard Margin="15" x:Name="CurrentCardPreview" Grid.Column="1" Grid.RowSpan="10" ></local:FullCard>
 
         <StackPanel Margin="10,20,10,5">
             <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
@@ -51,15 +50,48 @@
                 <Button x:Name="GenerateDescriptionButton" Content=" Generate "></Button>
             </StackPanel>
             <TextBox x:Name="DescriptionTextBox" Margin="0,0,0,20" Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}"/>
-            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
-                <Label>Triggers</Label>
-                <ComboBox x:Name="TriggerTypeComboBox" Width="150" SelectedIndex="0" Margin="0,0,5,0"/>
-                <Button x:Name="AddTriggerButton" Width="auto" Content=" Add " HorizontalAlignment="Left"></Button>
-            </StackPanel>
         </StackPanel>
 
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-            <ItemsControl Margin="10,5,10,10" x:Name="TriggerListBox" HorizontalContentAlignment="Stretch"/>
-        </ScrollViewer>
+        <TabControl Grid.Row="1" Margin="10,20,10,15">
+            <TabItem>
+                <TabItem.Header>
+                    <Label>Triggers</Label>
+                </TabItem.Header>
+                <Grid Margin="0,15,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="10,0,0,10">
+                        <ComboBox x:Name="TriggerTypeComboBox" Width="150" SelectedIndex="0" Margin="0,0,5,0"/>
+                        <Button x:Name="AddTriggerButton" Width="auto" Content=" Add " HorizontalAlignment="Left"></Button>
+                    </StackPanel>
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl Margin="10,5,10,10" x:Name="TriggerListBox" HorizontalContentAlignment="Stretch"/>
+                    </ScrollViewer>
+                </Grid>
+            </TabItem>
+            <TabItem>
+                <TabItem.Header>
+                    <Label>Passive Abilities</Label>
+                </TabItem.Header>
+                <Grid Margin="0,15,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="10,0,0,10">
+                        <ComboBox x:Name="PassiveAbilityTypeComboBox" Width="150" SelectedIndex="0" Margin="0,0,5,0"/>
+                        <Button x:Name="AddPassiveAbilityButton" Width="auto" Content=" Add " HorizontalAlignment="Left"></Button>
+                    </StackPanel>
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl Margin="10,5,10,10" x:Name="PassiveAbilityListBox" HorizontalContentAlignment="Stretch"/>
+                    </ScrollViewer>
+                </Grid>
+            </TabItem>
+        </TabControl>
+
+
+
     </Grid>
 </UserControl>
