@@ -22,17 +22,8 @@ public partial class ValueControl : UserControl
 
         CurrentValue = value;
 
-        Type baseType = typeof(Value);
-        var types = AppDomain.CurrentDomain
-            .GetAssemblies()
-            .SelectMany(assembly => assembly.GetTypes())
-            .Where(type => baseType.IsAssignableFrom(type) &&
-                type != baseType &&
-                !type.IsAbstract)
-            .ToList();
-
         List<Value> valueItems = new();
-        foreach (var type in types)
+        foreach (var type in QuivalTypes.Values)
         {
             var valueType = (Value)Activator.CreateInstance(type)!;
             valueItems.Add(valueType);

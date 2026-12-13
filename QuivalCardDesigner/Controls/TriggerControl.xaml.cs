@@ -45,16 +45,8 @@ namespace QuivalCardDesigner.Controls
                 TriggerTypeComboBox.SelectedIndex = (int)lt.ListeningTriggerType;
             }
 
-            Type baseType = typeof(Effect);
-            var types = AppDomain.CurrentDomain
-                .GetAssemblies()
-                .SelectMany(assembly => assembly.GetTypes())
-                .Where(type => baseType.IsAssignableFrom(type) &&
-                    type != baseType &&
-                    !type.IsAbstract)
-                .ToList();
 
-            AbilitiyEffectComboBox.ItemsSource = types;
+            AbilitiyEffectComboBox.ItemsSource = QuivalTypes.Effects;
             AbilitiyEffectComboBox.DisplayMemberPath = "Name";
 
             ToggleCollapse.Click += ToggleCollapse_Click;

@@ -106,16 +106,8 @@ public partial class AbilityControl : UserControl
             pool = target.GetTargetPool();
         }
 
-        var baseType = typeof(Effect);
-        var types = AppDomain.CurrentDomain
-            .GetAssemblies()
-            .SelectMany(assembly => assembly.GetTypes())
-            .Where(type => baseType.IsAssignableFrom(type) &&
-                type != baseType &&
-                !type.IsAbstract)
-            .ToList();
-
         List<Effect> effects = new();
+        var types = QuivalTypes.Effects;
         foreach (var type in types)
         {
             var effect = (Effect)Activator.CreateInstance(type)!;

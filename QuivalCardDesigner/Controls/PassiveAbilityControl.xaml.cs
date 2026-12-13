@@ -15,20 +15,20 @@ namespace QuivalCardDesigner.Controls
 
             CurrentPassiveAbility = passiveAbility;
 
-            switch (CurrentPassiveAbility.Type)
+            switch (CurrentPassiveAbility)
             {
-                case PassiveAbilityType.Modify:
+                case Modify modify:
                     PassiveAbilityTypeLabel.Content = "Modify";
                     PassiveAbilityLabel.Content = "Modify";
                     PassiveAbilityComboBox.ItemsSource = Enum.GetValues<ModifyType>();
 
-                    CurrentPassiveAbility.Value = new Fixed();
-                    ValueControl.Load(CurrentPassiveAbility.Value);
+                    modify.Value = new Fixed();
+                    ValueControl.Load(modify.Value);
                     ValueControl.Visibility = Visibility.Visible;
                     ValueControl.ChangesMade += Changes;
                     break;
 
-                case PassiveAbilityType.Denial:
+                case Denial:
                     PassiveAbilityTypeLabel.Content = "Denial";
                     PassiveAbilityLabel.Content = "Denial";
                     PassiveAbilityComboBox.ItemsSource = Enum.GetValues<DenialType>();

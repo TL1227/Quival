@@ -1,11 +1,24 @@
 ﻿namespace QuivalLogicEngine.Cards;
 
+public abstract class PassiveAbility
+{
+    public List<Conditional> Conditionals { get; set; } = new();
+    public ConditionalType ConditionalType { get; set; }
+}
+
 public enum ModifyType
 {
     Health,
     Mana,
     Attack,
     Cost,
+}
+
+public class Modify : PassiveAbility
+{
+    public ModifyType ModifyType { get; set; }
+    public Value Value { get; set; }
+    public Target Target { get; set; }
 }
 
 public enum DenialType
@@ -15,21 +28,8 @@ public enum DenialType
     Healing
 }
 
-public enum PassiveAbilityType
+public class Denial : PassiveAbility
 {
-    Modify,
-    Denial
-}
-
-public class PassiveAbility
-{
-    public PassiveAbilityType Type { get; set; }
+    public DenialType DenialType { get; set; }
     public Target Target { get; set; }
-    public Value Value { get; set; }
-
-    public ModifyType? Property { get; set; }
-    public DenialType? DenialType { get; set; }
-
-    public List<Conditional> Conditionals { get; set; } = new();
-    public ConditionalType ConditionalType { get; set; }
 }

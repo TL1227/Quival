@@ -81,7 +81,7 @@
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
                     <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="10,0,0,10">
-                        <ComboBox x:Name="PassiveAbilityTypeComboBox" Width="150" SelectedIndex="0" Margin="0,0,5,0"/>
+                        <ComboBox x:Name="PassiveAbilityComboBox" Width="150" SelectedIndex="0" Margin="0,0,5,0"/>
                         <Button x:Name="AddPassiveAbilityButton" Width="auto" Content=" Add " HorizontalAlignment="Left"></Button>
                     </StackPanel>
                     <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">

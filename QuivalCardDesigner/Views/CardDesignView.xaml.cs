@@ -9,6 +9,7 @@ using System.Windows.Media;
 
 using Trigger = QuivalLogicEngine.Cards.Trigger;
 using Key = QuivalLogicEngine.CardDescription.CardDescriptionKeys;
+using System.CodeDom;
 
 namespace QuivalCardDesigner.Views;
 
@@ -36,7 +37,7 @@ public partial class CardDesignView : UserControl
 
         CostComboBox.ItemsSource = new[]   { 1, 2, 3, 4, 5, 6, 7, 8, 9 };
 
-        PassiveAbilityTypeComboBox.ItemsSource = Enum.GetValues<PassiveAbilityType>();
+        PassiveAbilityComboBox.ItemsSource = QuivalTypes.PassiveAbilitiesNames;
         AddPassiveAbilityButton.Click += AddPassiveAbilityButton_Click;
 
         TriggerControl.ChangesMade += TriggerChangesMade;
@@ -68,20 +69,11 @@ public partial class CardDesignView : UserControl
 
     public void PopulateTriggerTypeComboBox(CardType cardType = CardType.Creature)
     {
-        var baseType = typeof(Trigger);
-        var types = AppDomain.CurrentDomain
-            .GetAssemblies()
-            .SelectMany(assembly => assembly.GetTypes())
-            .Where(type => baseType.IsAssignableFrom(type) &&
-                type != baseType &&
-                !type.IsAbstract)
-            .ToList();
-
         List<Trigger> triggerTypes = new();
 
         if (cardType == CardType.Creature)
         {
-            foreach (var type in types)
+            foreach (var type in QuivalTypes.Triggers)
             {
                 var triggerType = (Trigger)Activator.CreateInstance(type)!;
                 triggerTypes.Add(triggerType);
@@ -258,16 +250,9 @@ public partial class CardDesignView : UserControl
 
     private void AddPassiveAbilityButton_Click(object sender, RoutedEventArgs e)
     {
-        if (PassiveAbilityTypeComboBox.SelectedItem is PassiveAbilityType passive)
-        {
-            PassiveAbility pa = new() 
-            { 
-                Type = (PassiveAbilityType)PassiveAbilityTypeComboBox.SelectedItem 
-            };
-
-            CurrentCardDefinitionViewModel.PassiveAbilities.Add(pa);
-
-            PassiveAbilityListBox.Items.Add(new PassiveAbilityControl(CurrentCardDefinitionViewModel.PassiveAbilities.Last()));
-        }
+        int index = PassiveAbilityComboBox.SelectedIndex;
+        var newAbility = (PassiveAbility)Activator.CreateInstance(QuivalTypes.PassiveAbilities[index])!;
+        CurrentCardDefinitionViewModel.PassiveAbilities.Add(newAbility);
+        PassiveAbilityListBox.Items.Add(new PassiveAbilityControl(CurrentCardDefinitionViewModel.PassiveAbilities.Last()));
     }
 }
