@@ -22,7 +22,7 @@ public abstract class Effect()
     public abstract string GetEffectCardDescription(Target target, Trigger trigger);
 }
 
-public interface ICastEffect    { }
+public interface IOneShotEffect { }
 public interface IPassiveEffect { }
 
 public class ModifyAttack : Effect, IPassiveEffect

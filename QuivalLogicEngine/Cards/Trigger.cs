@@ -35,6 +35,12 @@ public class PassiveTrigger : Trigger
     public override string GetTriggerDescription() => ""; 
 }
 
+public class ActivateTrigger : Trigger
+{
+    public override string[]? GetEnums() => ["None"];
+    public override string GetTriggerDescription() => ""; 
+}
+
 public class CastTrigger : Trigger
 {
     public override string[]? GetEnums() => ["None"];

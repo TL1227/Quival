@@ -113,13 +113,16 @@ public partial class CardDesignView : UserControl
         {
             if (CurrentCardDefinitionViewModel.CardType == CardType.Creature)
             {
-                triggerString.Append("Whenever ");
+                if (trigger is not PassiveTrigger && trigger is not ActivateTrigger)
+                {
+                    triggerString.Append("Whenever ");
 
-                triggerString.Append(trigger
-                        .GetTriggerDescription()
-                        .Replace(Key.CardName, CardNameTextBox.Text));
+                    triggerString.Append(trigger
+                            .GetTriggerDescription()
+                            .Replace(Key.CardName, CardNameTextBox.Text));
 
-                triggerString.Append(", ");
+                    triggerString.Append(", ");
+                }
             }
 
             List<string> abilityTexts = new();
