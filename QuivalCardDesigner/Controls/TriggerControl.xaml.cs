@@ -10,6 +10,7 @@ namespace QuivalCardDesigner.Controls
     public partial class TriggerControl : UserControl
     {
         public static EventHandler ChangesMade { get; set; }
+        public static EventHandler DeleteMe { get; set; }
 
         public Trigger CurrentTrigger { get; set; }
 
@@ -86,12 +87,14 @@ namespace QuivalCardDesigner.Controls
             if (CurrentTrigger is SelfTrigger selfTrigger)
             {
                 if (TriggerTypeComboBox.SelectedItem != null)
-                    selfTrigger.SelfTriggerType = (SelfTriggerType)TriggerTypeComboBox.SelectedIndex;
+                    selfTrigger.SelfTriggerType = 
+                        (SelfTriggerType)TriggerTypeComboBox.SelectedIndex;
             }
             else if (CurrentTrigger is ListeningTrigger listeningTrigger)
             {
                 if (TriggerTypeComboBox.SelectedItem != null)
-                    listeningTrigger.ListeningTriggerType = (ListeningTriggerType)TriggerTypeComboBox.SelectedIndex;
+                    listeningTrigger.ListeningTriggerType = 
+                        (ListeningTriggerType)TriggerTypeComboBox.SelectedIndex;
             }
         }
 
@@ -120,37 +123,9 @@ namespace QuivalCardDesigner.Controls
             }
         }
 
-        public void HideEffectChoices()
-        {
-            EffectChoiceNumberComboBox.Visibility = Visibility.Collapsed;
-            EffectChoiceNumberComboBox.SelectedIndex = 0;
-
-            EffectChoiceTypeLabel.Visibility = Visibility.Collapsed;
-            EffectChoiceTypeComboBox.Visibility = Visibility.Collapsed;
-            EffectChoiceTypeComboBox.SelectedIndex = 0;
-        }
-
-        public Trigger GetTrigger()
-        {
-            if (EffectChoiceTypeComboBox.SelectedItem != null)
-                CurrentTrigger.ChoiceType = (ChoiceType)EffectChoiceTypeComboBox.SelectedItem;
-
-            if (EffectChoiceNumberComboBox.SelectedItem != null)
-                CurrentTrigger.ChoiceNumber = (int)EffectChoiceNumberComboBox.SelectedItem;
-
-            return CurrentTrigger;
-        }
-
         private void Delete_Click(object sender, RoutedEventArgs e)
         {
-            //TODO: maybe this should create some kind of DeleteMe event the DesignView should handle
-            //      raising it's own changeEvent before removing itself seems kind of odd?
-            string thign = Parent.GetType().ToString();
-            if (Parent is ItemsControl control)
-            {
-                control.Items.Remove(this);
-                ChangesMade.Invoke(this, new EventArgs());
-            }
+            DeleteMe.Invoke(this, new EventArgs());
         }
 
         private void AddAbilityButton_Click(object sender, RoutedEventArgs e)
@@ -175,10 +150,9 @@ namespace QuivalCardDesigner.Controls
 
         private void ToggleCollapse_Click(object sender, RoutedEventArgs e)
         {
-            if (ContentPanel.Visibility == Visibility.Visible)
-                ContentPanel.Visibility = Visibility.Collapsed;
-            else
-                ContentPanel.Visibility = Visibility.Visible;
+            ContentPanel.Visibility = (ContentPanel.Visibility == Visibility.Visible)
+                ? Visibility.Collapsed
+                : Visibility.Visible;
         }
     }
 }

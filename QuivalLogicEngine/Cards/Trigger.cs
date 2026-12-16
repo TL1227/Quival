@@ -9,13 +9,13 @@ namespace QuivalLogicEngine.Cards;
 [JsonDerivedType(typeof(SelfTrigger), 1)]
 [JsonDerivedType(typeof(ListeningTrigger), 2)]
 [JsonDerivedType(typeof(PhaseTrigger), 3)]
+[JsonDerivedType(typeof(PassiveTrigger), 4)]
 public abstract class Trigger //NOTE: This should probably just be called Trigger and the enum be called TriggerType
 {
-    public abstract string Name { get; set; }
     public List<Ability> Abilities { get; set; } = new();
     public ChoiceType ChoiceType { get; set; }
     public int ChoiceNumber { get; set; }
-    public abstract bool SameAs(Trigger otherTrigger);
+
     public abstract string[]? GetEnums();
     public abstract string GetTriggerDescription();
 
@@ -29,14 +29,14 @@ public abstract class Trigger //NOTE: This should probably just be called Trigge
     }
 }
 
+public class PassiveTrigger : Trigger
+{
+    public override string[]? GetEnums() => ["None"];
+    public override string GetTriggerDescription() => ""; 
+}
+
 public class CastTrigger : Trigger
 {
-    public override string Name { get; set; } = "Cast";
-    public override bool SameAs(Trigger otherTrigger)
-    {
-        return GetType() == otherTrigger.GetType();
-    }
-
     public override string[]? GetEnums() => ["None"];
 
     public override string GetTriggerDescription()
@@ -57,12 +57,6 @@ public enum SelfTriggerType
 public class SelfTrigger : Trigger
 {
     public SelfTriggerType SelfTriggerType { get; set; }
-    public override string Name { get; set; } = "Self";
-    public override bool SameAs(Trigger otherTrigger)
-    {
-        return otherTrigger is SelfTrigger st &&
-            st.SelfTriggerType == SelfTriggerType;
-    }
 
     public override string[]? GetEnums()
     {
@@ -106,13 +100,7 @@ public enum ListeningTriggerType
 public class ListeningTrigger : Trigger
 {
     public ListeningTriggerType ListeningTriggerType { get; set; }
-    public override string Name { get; set; } = "Listening";
     public Side Side { get; set; }
-    public override bool SameAs(Trigger otherTrigger)
-    {
-        return otherTrigger is ListeningTrigger st &&
-            st.ListeningTriggerType == ListeningTriggerType;
-    }
 
     public override string[]? GetEnums()
     {
@@ -228,12 +216,6 @@ public enum PhaseTriggerType
 public class PhaseTrigger : Trigger
 {
     public PhaseTriggerType PhaseTriggerType { get; set; }
-    public override string Name { get; set; } = "Phase";
-    public override bool SameAs(Trigger otherTrigger)
-    {
-        return otherTrigger is PhaseTrigger st &&
-            st.PhaseTriggerType == PhaseTriggerType;
-    }
 
     public override string[]? GetEnums()
     {

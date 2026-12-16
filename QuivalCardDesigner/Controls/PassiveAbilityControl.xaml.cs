@@ -6,8 +6,9 @@ namespace QuivalCardDesigner.Controls
 {
     public partial class PassiveAbilityControl : UserControl
     {
-        private PassiveAbility CurrentPassiveAbility;
+        public PassiveAbility CurrentPassiveAbility;
         public static EventHandler ChangesMade;
+        public static EventHandler DeleteMe;
 
         public PassiveAbilityControl(PassiveAbility passiveAbility)
         {
@@ -35,6 +36,10 @@ namespace QuivalCardDesigner.Controls
                     break;
             }
 
+            //TargetControl.Load(CurrentPassiveAbility.Target);
+
+            ToggleCollapse.Click += ToggleCollapse_Click;
+
             ContextMenu menu = new();
             MenuItem menuItem = new MenuItem() { Header = "Delete" };
             menuItem.Click += Delete_Click;
@@ -44,17 +49,19 @@ namespace QuivalCardDesigner.Controls
 
         private void Delete_Click(object sender, RoutedEventArgs e)
         {
-            string thign = Parent.GetType().ToString();
-            if (Parent is ItemsControl control)
-            {
-                control.Items.Remove(this);
-                Changes(sender, e);
-            }
+            DeleteMe.Invoke(this, EventArgs.Empty);
         }
 
         private void Changes(object obj, EventArgs e)
         {
             ChangesMade.Invoke(this, new EventArgs());
+        }
+
+        private void ToggleCollapse_Click(object sender, RoutedEventArgs e)
+        {
+            ContentPanel.Visibility = (ContentPanel.Visibility == Visibility.Visible)
+                ? Visibility.Collapsed
+                : Visibility.Visible;
         }
     }
 }

@@ -5,7 +5,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:QuivalCardDesigner.Controls"
              mc:Ignorable="d" 
-             d:DesignHeight="450" d:DesignWidth="800">
+             d:DesignHeight="150" d:DesignWidth="800">
     <Border BorderThickness="1" BorderBrush="RoyalBlue">
         <Grid Background="WhiteSmoke">
             <Grid.RowDefinitions>
@@ -14,7 +14,10 @@
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <Grid x:Name="TriggerControlHeader" Background="RoyalBlue" Margin="0,0,0,10">
+            <Grid x:Name="TriggerControlHeader" 
+                  Background="RoyalBlue" 
+                  Margin="0,0,0,10"
+                  >
 
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>

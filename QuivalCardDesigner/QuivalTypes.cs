@@ -11,7 +11,6 @@ public static class QuivalTypes
     public static List<Type> Values {  get; set; }
     public static List<Type> Triggers {  get; set; }
     public static List<Type> PassiveAbilities {  get; set; }
-    public static List<string> PassiveAbilitiesNames { get; set; } = new();
 
     static QuivalTypes()
     {
@@ -21,7 +20,6 @@ public static class QuivalTypes
         Triggers = GetDerrived<Trigger>();
 
         PassiveAbilities = GetDerrived<PassiveAbility>();
-        PassiveAbilitiesNames = PassiveAbilities.Select(x => x.Name).ToList();
     }
 
     public static List<Type> GetDerrived<T>()

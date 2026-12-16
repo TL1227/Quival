@@ -712,7 +712,7 @@ public class Match
     //abilities
     private void ProcessCardTriggers(int playerId, Card card, Trigger triggerToProcess)
     {
-        var trigger = card.Triggers.SingleOrDefault(a => a.SameAs(triggerToProcess));
+        var trigger = card.Triggers.SingleOrDefault(a => a.GetType() == triggerToProcess.GetType());
 
         if (trigger == null) 
         {

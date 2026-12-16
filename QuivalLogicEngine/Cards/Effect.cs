@@ -20,18 +20,22 @@ public abstract class Effect()
     public string EffectString { get; set; }
 
     public abstract string GetEffectCardDescription(Target target, Trigger trigger);
-
 }
 
-public interface ITargetsControllers
-{
-    public string GetPlayerTargetDescription();
-    public string GetOpponentTargetDescription();
-}
+public interface ICastEffect    { }
+public interface IPassiveEffect { }
 
-public interface ITargetsCreatures
+public class ModifyAttack : Effect, IPassiveEffect
 {
-    public string GetSelfTargetDescription();
+    public ModifyAttack()
+    {
+        EffectString = "ModifyAttack";
+    }
+
+    public override string GetEffectCardDescription(Target target, Trigger trigger)
+    {
+        throw new NotImplementedException();
+    }
 }
 
 public class Heal: Effect 

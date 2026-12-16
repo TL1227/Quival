@@ -9,7 +9,7 @@ using System.Windows.Media;
 
 using Trigger = QuivalLogicEngine.Cards.Trigger;
 using Key = QuivalLogicEngine.CardDescription.CardDescriptionKeys;
-using System.CodeDom;
+
 
 namespace QuivalCardDesigner.Views;
 
@@ -28,7 +28,6 @@ public partial class CardDesignView : UserControl
 
         AddTriggerButton.Click += AddTriggerButton_Click;
 
-        TriggerTypeComboBox.DisplayMemberPath = "Name";
         PopulateTriggerTypeComboBox();
 
         HealthComboBox.ItemsSource = new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 };
@@ -37,20 +36,18 @@ public partial class CardDesignView : UserControl
 
         CostComboBox.ItemsSource = new[]   { 1, 2, 3, 4, 5, 6, 7, 8, 9 };
 
-        PassiveAbilityComboBox.ItemsSource = QuivalTypes.PassiveAbilitiesNames;
+        PassiveAbilityComboBox.ItemsSource = 
+            QuivalTypes.PassiveAbilities.Select(x => x.Name);
+
         AddPassiveAbilityButton.Click += AddPassiveAbilityButton_Click;
 
         TriggerControl.ChangesMade += TriggerChangesMade;
+        TriggerControl.DeleteMe += TriggerDeleteMe;
+
         PassiveAbilityControl.ChangesMade += TriggerChangesMade;
+        PassiveAbilityControl.DeleteMe += TriggerDeleteMe;
 
         GenerateDescriptionButton.Click += GenerateDescriptionButton_Click;
-    }
-
-
-    private void TriggerChangesMade(object? sender, EventArgs e)
-    {
-        GenerateCardDescription();
-        CardChanged.Invoke(this, e);
     }
 
     public CardDesignView(string json) : this()
@@ -67,24 +64,40 @@ public partial class CardDesignView : UserControl
         LoadCard(cardDefinition);
     }
 
+    private void TriggerChangesMade(object? sender, EventArgs e)
+    {
+        GenerateCardDescription();
+        CardChanged.Invoke(this, e);
+    }
+
+    private void TriggerDeleteMe(object? sender, EventArgs e)
+    {
+        if (sender is TriggerControl triggerControl)
+        {
+            CurrentCardDefinitionViewModel.Triggers.Remove(triggerControl.CurrentTrigger);
+            TriggerListBox.Items.Remove(triggerControl);
+        }
+        else if (sender is PassiveAbilityControl passiveAbilityControl)
+        {
+            CurrentCardDefinitionViewModel.PassiveAbilities.Remove(passiveAbilityControl.CurrentPassiveAbility);
+            PassiveAbilityListBox.Items.Remove(passiveAbilityControl);
+        }
+
+        GenerateCardDescription();
+        CardChanged.Invoke(this, e);
+    }
+
     public void PopulateTriggerTypeComboBox(CardType cardType = CardType.Creature)
     {
-        List<Trigger> triggerTypes = new();
-
         if (cardType == CardType.Creature)
         {
-            foreach (var type in QuivalTypes.Triggers)
-            {
-                var triggerType = (Trigger)Activator.CreateInstance(type)!;
-                triggerTypes.Add(triggerType);
-            }
+            TriggerTypeComboBox.ItemsSource = 
+                QuivalTypes.Triggers.Select(x => x.Name.Replace("Trigger", ""));
         }
         else if (cardType == CardType.Spell)
         {
-            triggerTypes.Add(new CastTrigger());
+            TriggerTypeComboBox.ItemsSource = "Cast";
         }
-
-        TriggerTypeComboBox.ItemsSource = triggerTypes;
     }
 
     private void GenerateDescriptionButton_Click(object sender, RoutedEventArgs e)
@@ -95,14 +108,17 @@ public partial class CardDesignView : UserControl
     private void GenerateCardDescription()
     {
         StringBuilder triggerString = new();
-        foreach (TriggerControl triggerControl in TriggerListBox.Items)
-        {
-            var trigger = triggerControl.GetTrigger();
 
+        foreach (Trigger trigger in CurrentCardDefinitionViewModel.Triggers)
+        {
             if (CurrentCardDefinitionViewModel.CardType == CardType.Creature)
             {
                 triggerString.Append("Whenever ");
-                triggerString.Append(trigger.GetTriggerDescription().Replace(Key.CardName, CardNameTextBox.Text));
+
+                triggerString.Append(trigger
+                        .GetTriggerDescription()
+                        .Replace(Key.CardName, CardNameTextBox.Text));
+
                 triggerString.Append(", ");
             }
 
@@ -120,7 +136,8 @@ public partial class CardDesignView : UserControl
 
                     if (i != abilityTexts.Count - 1)
                     {
-                        triggerString.Append($" {trigger.ChoiceType.ToString().ToLower()} ");
+                        triggerString
+                            .Append($" {trigger.ChoiceType.ToString().ToLower()} ");
                     }
                 }
             }
@@ -137,13 +154,17 @@ public partial class CardDesignView : UserControl
 
     private void CardTypeComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
+        //TODO: some pop-up that will explain that changing the card type will remove all current triggers
         if (CardTypeComboBox.SelectedItem is CardType type)
         {
-            //TODO: some pop-up that will explain that changing the card type will remove all current triggers
-            Visibility visibility = (type == CardType.Creature) ? Visibility.Visible : Visibility.Hidden;
-            ToggleAtkDef(visibility);
+            ToggleAtkDef(type);
             PopulateTriggerTypeComboBox(type);
+
             TriggerListBox.Items.Clear();
+            CurrentCardDefinitionViewModel.Triggers.Clear();
+
+            PassiveAbilityListBox.Items.Clear();
+            CurrentCardDefinitionViewModel.PassiveAbilities.Clear();
 
             CurrentCardDefinitionViewModel.CardType = type;
 
@@ -152,39 +173,18 @@ public partial class CardDesignView : UserControl
         }
     }
 
-    public void LoadBlankCard()
-    {
-        CurrentCardDefinitionViewModel = new CardDefinitionViewModel();
-        DataContext = CurrentCardDefinitionViewModel;
-
-        CurrentCardDefinitionViewModel.PropertyChanged += CurrentCardDefinitionViewModel_PropertyChanged;
-
-        CurrentCardPreview.CardBackground.Background = Brushes.CornflowerBlue;
-    }
-
     private void CurrentCardDefinitionViewModel_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
         GenerateCardDescription();
         CardChanged.Invoke(this, new EventArgs());
     }
 
-    public void LoadCard(CardDefinition cardDefinition)
+    private void ToggleAtkDef(CardType type)
     {
-        CurrentCardDefinitionViewModel = new CardDefinitionViewModel(cardDefinition);
-        DataContext = CurrentCardDefinitionViewModel;
+        Visibility visibility = (type == CardType.Creature)
+            ? Visibility.Visible 
+            : Visibility.Hidden;
 
-        CurrentCardDefinitionViewModel.PropertyChanged += CurrentCardDefinitionViewModel_PropertyChanged;
-
-        foreach (var trigger in CurrentCardDefinitionViewModel.Triggers)
-        {
-            TriggerListBox.Items.Add(new TriggerControl(trigger));
-        }
-
-        CurrentCardPreview.CardBackground.Background = Brushes.CornflowerBlue;
-    }
-
-    private void ToggleAtkDef(Visibility visibility)
-    {
         if (visibility == Visibility.Collapsed)
         {
             AttackComboBox.IsEnabled = false;
@@ -196,11 +196,36 @@ public partial class CardDesignView : UserControl
         CurrentCardPreview.HealthLabel.Visibility = visibility;
     }
 
+    public void LoadBlankCard()
+    {
+        CurrentCardDefinitionViewModel = new CardDefinitionViewModel();
+        DataContext = CurrentCardDefinitionViewModel;
+
+        CurrentCardDefinitionViewModel.PropertyChanged 
+            += CurrentCardDefinitionViewModel_PropertyChanged;
+
+        CurrentCardPreview.CardBackground.Background = Brushes.CornflowerBlue;
+    }
+
+    public void LoadCard(CardDefinition cardDefinition)
+    {
+        CurrentCardDefinitionViewModel = new CardDefinitionViewModel(cardDefinition);
+        DataContext = CurrentCardDefinitionViewModel;
+
+        CurrentCardDefinitionViewModel.PropertyChanged 
+            += CurrentCardDefinitionViewModel_PropertyChanged;
+
+        foreach (var trigger in CurrentCardDefinitionViewModel.Triggers)
+        {
+            TriggerListBox.Items.Add(new TriggerControl(trigger));
+        }
+
+        CurrentCardPreview.CardBackground.Background = Brushes.CornflowerBlue;
+    }
+
     public void SaveCard()
     {
         var currentCardDefinition = CurrentCardDefinitionViewModel.GetCardDefinition();
-        currentCardDefinition.Triggers = GetTriggersFromControls();
-
         string directoryPath = $"{Config.CardDirectory.FullName}\\{currentCardDefinition.DesignId}";
         Directory.CreateDirectory(directoryPath);
 
@@ -213,46 +238,40 @@ public partial class CardDesignView : UserControl
         File.AppendAllText(fileName, json);
     }
 
-    private List<Trigger> GetTriggersFromControls()
-    {
-        List<Trigger> triggers = [];
-        foreach (TriggerControl triggerControl in TriggerListBox.Items)
-        {
-            triggers.Add(triggerControl.GetTrigger());
-        }
-
-        return triggers;
-    }
 
     private void AddTriggerButton_Click(object sender, RoutedEventArgs e)
     {
-        if (TriggerTypeComboBox.SelectedItem is Trigger trigger)
+        Type? selectedType = null;
+
+        selectedType = (CurrentCardDefinitionViewModel.CardType == CardType.Spell) 
+            ? typeof(CastTrigger)
+            :  QuivalTypes.Triggers[TriggerTypeComboBox.SelectedIndex];
+
+        if (selectedType != null)
         {
-            switch (trigger)
+            var newTrigger = (Trigger?)Activator.CreateInstance(selectedType);
+            if (newTrigger != null)
             {
-                case CastTrigger:
-                    TriggerListBox.Items.Add(new TriggerControl(new CastTrigger()));
-                    break;
-                case SelfTrigger:
-                    TriggerListBox.Items.Add(new TriggerControl(new SelfTrigger()));
-                    break;
-                case ListeningTrigger:
-                    TriggerListBox.Items.Add(new TriggerControl(new ListeningTrigger()));
-                    break;
-                case PhaseTrigger:
-                    TriggerListBox.Items.Add(new TriggerControl(new PhaseTrigger()));
-                    break;
-                default:
-                    break;
+                CurrentCardDefinitionViewModel.Triggers.Add(newTrigger);
+
+                TriggerListBox.Items.Add(new TriggerControl(
+                            CurrentCardDefinitionViewModel.Triggers.Last()));
             }
         }
     }
 
     private void AddPassiveAbilityButton_Click(object sender, RoutedEventArgs e)
     {
-        int index = PassiveAbilityComboBox.SelectedIndex;
-        var newAbility = (PassiveAbility)Activator.CreateInstance(QuivalTypes.PassiveAbilities[index])!;
-        CurrentCardDefinitionViewModel.PassiveAbilities.Add(newAbility);
-        PassiveAbilityListBox.Items.Add(new PassiveAbilityControl(CurrentCardDefinitionViewModel.PassiveAbilities.Last()));
+        Type selectedType =
+            QuivalTypes.PassiveAbilities[PassiveAbilityComboBox.SelectedIndex];
+
+        var newAbility = (PassiveAbility?)Activator.CreateInstance(selectedType);
+        if (newAbility != null)
+        {
+            CurrentCardDefinitionViewModel.PassiveAbilities.Add(newAbility);
+
+            PassiveAbilityListBox.Items.Add(new PassiveAbilityControl(
+                        CurrentCardDefinitionViewModel.PassiveAbilities.Last()));
+        }
     }
 }
